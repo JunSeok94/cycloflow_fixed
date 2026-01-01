@@ -1,0 +1,55 @@
+# The environment everything here was trained and evaluated in.
+#
+# Pin rdkit, down to the build string. The scorer's automorphism enumeration decides every COV and MAT
+# number in this project, and an RDKit version change is the thing that could move it silently. Measured,
+# it does not move here: the per-molecule permutation sets over all 1,000 test molecules are identical
+# under 2023.03.2, 2023.09.6, 2024.03.5, 2025.03.5, 2026.03.5 and 2026.09.1, and the published packs
+# re-score to every printed digit under the newest of them. So this is a pin for provenance rather than
+# a known difference, checked on CREMP only. 2023.09.6 is what the reported numbers came from, and
+# py310hb79e901_0 (libboost-python 1.82) is the build they came from: leaving the build free lets the
+# solver pick py310hde493be_2 (libboost-python 1.84) instead, depending on what else is in this file.
+# For the same reason, do not install PoseBusters into this environment: it upgrades rdkit and quietly
+# invalidates the metrics.
+#
+#   conda env create -f environment.yml
+#   conda activate cycloflow
+#
+# Only what the tree imports is here. torch-scatter, torch-sparse and torch-cluster are NOT imported by
+# any file in this tree -- the scatter_ / scatter_add_ calls are plain torch tensor methods -- and
+# torch_geometric 2.7 does not need them for Data, Batch, DataLoader, GINConv, to_dense_batch or
+# to_dense_adj, which is every PyG surface used here. They were pinned before, and they are the part of
+# the install most likely to fail, since they ship as prebuilt wheels per torch+CUDA build and compile
+# from source when none matches. pandas, networkx and matplotlib are likewise never imported; they still
+# arrive as dependencies of rdkit and torch_geometric, so they are simply no longer pinned.
+#
+# Checked, not assumed: an environment built from this file scores the three published relaxed packs
+# over all 1,000 test molecules to the same table, every column, as the environment the reported
+# numbers were produced in. See CHECKS at the bottom of the README.
+#
+# `defaults` is in the channel list for one package. scipy 1.15.3 -- used by cycloflow_score.py for the
+# W1 transport solve -- is on pkgs/main only; conda-forge stops at 1.15.2 for python 3.10. The channel is
+# named here rather than left to the reader's .condarc, which is what decided it before: an Anaconda or
+# Miniconda install has `defaults` configured and solved this file, a Miniforge install does not and failed
+# with `PackagesNotFoundError: scipy=1.15.3`. Declared, it solves either way, and to the build installed
+# here, defaults/linux-64::scipy-1.15.3-py310h35deafb_2.
+#
+# One more way to get the wrong rdkit: packages in ~/.local/lib/python3.10/site-packages take precedence
+# over the environment, so a newer rdkit or numpy there silently replaces the pinned one even inside an
+# activated env. Run with PYTHONNOUSERSITE=1, or check `python -c "import rdkit; print(rdkit.__version__)"`
+# prints 2023.09.6 before trusting any score.
+name: cycloflow
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10.14
+  - pip
+  - numpy=1.26.4
+  - scipy=1.15.3
+  - rdkit=2023.09.6=py310hb79e901_0
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu121
+      - torch==2.1.0
+      - torch_geometric==2.7.0

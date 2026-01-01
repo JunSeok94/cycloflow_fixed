@@ -1,0 +1,28 @@
+{
+  "cross_split_overlap": 0,
+  "test": {
+    "n_molecules": 1000,
+    "ring_sizes": {
+      "12": 533,
+      "15": 347,
+      "18": 120
+    }
+  },
+  "total_molecules": 36198,
+  "train": {
+    "n_molecules": 31679,
+    "ring_sizes": {
+      "12": 15566,
+      "15": 11987,
+      "18": 4126
+    }
+  },
+  "val": {
+    "n_molecules": 3519,
+    "ring_sizes": {
+      "12": 1743,
+      "15": 1310,
+      "18": 466
+    }
+  }
+}

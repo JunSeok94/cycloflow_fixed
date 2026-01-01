@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.so
+.ipynb_checkpoints/
+
+# data / artifacts
+*.pkl
+*.npz
+*.pt
+*.ckpt
+*.log
+runs/
+wandb/
+outputs/
+checkpoints/
+
+# env
+.venv/
+venv/
+.env
+
+# but ship the reference packs the scorer measures against
+!data/test.pkl
